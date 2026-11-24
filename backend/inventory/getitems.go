@@ -16,12 +16,13 @@ import (
 // @Router			/items [get]
 func GetItems(c *gin.Context, db *gorm.DB) {
 	// TODO: add pagination and DTO
-	var items []Item
+	items := make([]Item, 0)
 
 	if err := db.Find(&items).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Error retrieving item information",
 		})
+		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{

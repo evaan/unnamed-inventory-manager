@@ -25,11 +25,20 @@ func AddItem(c *gin.Context, db *gorm.DB) {
 		c.AbortWithStatus(http.StatusUnauthorized)
 		return
 	}
+
 	// TODO: make creation of log and item one db transaction
+
 	var req CreateItemReq
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
+		})
+		return
+	}
+
+	if *req.Quantity < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Quantity of item cannot be negative.",
 		})
 		return
 	}
@@ -43,7 +52,8 @@ func AddItem(c *gin.Context, db *gorm.DB) {
 		DistributorPart:  req.DistributorPart,
 		DistributorURL:   req.DistributorURL,
 		DataSheetURL:     req.DataSheetURL,
-		Description:      req.Description}
+		Description:      req.Description,
+		NeedRequest:      req.NeedRequest}
 
 	if err := db.Create(&newItem).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{

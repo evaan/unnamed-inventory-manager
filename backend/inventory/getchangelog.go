@@ -16,12 +16,13 @@ import (
 // @Router			/logs [get]
 func GetLogs(c *gin.Context, db *gorm.DB) {
 	// TODO: add pagination and DTO
-	var logs []Changelog
+	logs := make([]Changelog, 0)
 
 	if err := db.Find(&logs).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Error retrieving log information",
 		})
+		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{

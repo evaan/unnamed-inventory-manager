@@ -72,8 +72,28 @@ func UpdateItem(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 		return
 	}
 
+	// check if any field is actually updated
+	if req.ItemName == nil &&
+		req.Quantity == nil &&
+		req.Manufacturer == nil &&
+		req.ManufacturerPart == nil &&
+		req.DistributorPart == nil &&
+		req.DistributorURL == nil &&
+		req.ItemDescription == nil &&
+		req.DataSheetURL == nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Request contained no new changes",
+		})
+		return
+	}
+
 	if req.Quantity == nil {
 		req.Quantity = &item.Quantity
+	} else if *req.Quantity < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Quantity of item cannot be negative.",
+		})
+		return
 	}
 
 	deltaQ := *req.Quantity - oldQuantity

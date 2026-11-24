@@ -50,6 +50,7 @@ type Request struct {
 	ChangeTime               time.Time       `gorm:"not null"`
 	Approved                 ApprovedRequest `gorm:"not null"`
 	Description              *string
+	Closed                   bool `gorm:"default:false"`
 }
 
 type ChangelogAction string

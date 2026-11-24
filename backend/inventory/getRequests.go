@@ -33,12 +33,13 @@ func GetRequestsAdmin(c *gin.Context, db *gorm.DB) {
 		return
 	}
 
-	var requests []Request
+	requests := make([]Request, 0)
 
 	if err := db.Find(&requests).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": "Error retrieving request information",
 		})
+		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{

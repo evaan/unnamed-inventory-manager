@@ -68,6 +68,13 @@ func UpdateRequest(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 		return
 	}
 
+	if itemRequest.Closed {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Request for item has been closed.",
+		})
+		return
+	}
+
 	var req UpdateRequestForItem
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -76,24 +83,8 @@ func UpdateRequest(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 		return
 	}
 
-	var deltaQ int32
-	deltaQ = 0
-	if itemRequest.ProposedQuantity != nil {
-		deltaQ = *itemRequest.ProposedQuantity - itemRequest.OldQuantity
-	}
-
-	newItem := createNewItem(UpdateItemReq{
-		ItemName:         itemRequest.ProposedItemName,
-		Quantity:         itemRequest.ProposedQuantity,
-		Manufacturer:     itemRequest.ProposedManufacturer,
-		ManufacturerPart: itemRequest.ProposedManufacturerPart,
-		DistributorPart:  itemRequest.ProposedDistributorPart,
-		DistributorURL:   itemRequest.ProposedDistributorURL,
-		ItemDescription:  itemRequest.ProposedItemDescription,
-		DataSheetURL:     itemRequest.ProposedDataSheetURL,
-		LogDescription:   itemRequest.Description})
-
 	newRequest := itemRequest
+	newRequest.Closed = true
 	if !req.ChangeAuthorized {
 		newRequest.Approved = RequestDenied
 
@@ -104,6 +95,24 @@ func UpdateRequest(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 		// change is done to item
 		// change log is updated
 		newRequest.Approved = RequestApproved
+
+		var deltaQ int32
+		deltaQ = 0
+		if itemRequest.ProposedQuantity != nil {
+			deltaQ = *itemRequest.ProposedQuantity - itemRequest.OldQuantity
+		}
+
+		newItem := createNewItem(UpdateItemReq{
+			ItemName:         itemRequest.ProposedItemName,
+			Quantity:         itemRequest.ProposedQuantity,
+			Manufacturer:     itemRequest.ProposedManufacturer,
+			ManufacturerPart: itemRequest.ProposedManufacturerPart,
+			DistributorPart:  itemRequest.ProposedDistributorPart,
+			DistributorURL:   itemRequest.ProposedDistributorURL,
+			ItemDescription:  itemRequest.ProposedItemDescription,
+			DataSheetURL:     itemRequest.ProposedDataSheetURL,
+			LogDescription:   itemRequest.Description})
+
 		ModifyItem(c, db, itemRequest.UserID, itemRequest.Item, newItem, deltaQ, itemRequest.Action, itemRequest.Description)
 
 		// email is sent to user

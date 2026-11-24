@@ -22,7 +22,7 @@ func GetRequestsByUser(c *gin.Context, db *gorm.DB) {
 		return
 	}
 
-	var requests []Request
+	requests := make([]Request, 0)
 
 	if err := db.Where("user_id = ?", user.ID).Find(&requests).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
