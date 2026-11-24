@@ -58,6 +58,14 @@ func Register(router *gin.Engine, db *gorm.DB, oauthCfg *oauth2.Config, eDialer 
 		public.GET("/whoami", func(c *gin.Context) {
 			auth.WhoAmI(c, db)
 		})
+	}
+
+	session := router.Group("/")
+	session.Use(middleware.SessionRequired(db))
+	{
+		session.POST("/logout", func(c *gin.Context) {
+			auth.Logout(c, db)
+		})
 
 		public.GET("/items", func(c *gin.Context) {
 			inventory.GetItems(c, db)
@@ -83,13 +91,8 @@ func Register(router *gin.Engine, db *gorm.DB, oauthCfg *oauth2.Config, eDialer 
 			inventory.GetLogs(c, db)
 		})
 
-	}
-
-	session := router.Group("/")
-	session.Use(middleware.SessionRequired(db))
-	{
-		session.POST("/logout", func(c *gin.Context) {
-			auth.Logout(c, db)
+		public.GET("/user-requests", func(c *gin.Context) {
+			inventory.GetRequestsByUser(c, db)
 		})
 	}
 
@@ -106,6 +109,10 @@ func Register(router *gin.Engine, db *gorm.DB, oauthCfg *oauth2.Config, eDialer 
 	{
 		admin.GET("/permissions/:id", func(c *gin.Context) {
 			auth.GetPermissionsFromId(c, db)
+		})
+
+		admin.GET("/requests", func(c *gin.Context) {
+			inventory.GetRequestsAdmin(c, db)
 		})
 
 		admin.PUT("/permissions/:id", func(c *gin.Context) {

@@ -10,13 +10,12 @@ import (
 
 // @Summary		Get Requests
 // @Description	Get requests information
-// @Tags			Item
+// @Tags			Request
 // @Accept			json
-// @Param			id		path	string				true	"Item ID"	Format(uuid)
-// @Success		200		"Item updated (returns object)"
-// @Failure		500		"Failed to retrieve item, "
+// @Success		200		"Request information retrieved"
+// @Failure		500		"Error retrieving requests"
 // @Router			/requests [get]
-func GetRequests(c *gin.Context, db *gorm.DB) {
+func GetRequestsAdmin(c *gin.Context, db *gorm.DB) {
 	user, err := auth.GetUser(c)
 	if err != nil {
 		c.AbortWithStatus(http.StatusUnauthorized)
@@ -38,11 +37,11 @@ func GetRequests(c *gin.Context, db *gorm.DB) {
 
 	if err := db.Find(&requests).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Error retrieving item information",
+			"error": "Error retrieving request information",
 		})
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"items": requests,
+		"requests": requests,
 	})
 }
