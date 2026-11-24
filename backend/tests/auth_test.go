@@ -8,10 +8,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"gitlab.com/evaandev/unnamed-inventory-manager/auth"
-	"gitlab.com/evaandev/unnamed-inventory-manager/email"
 	"gitlab.com/evaandev/unnamed-inventory-manager/routes"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
+	"gopkg.in/gomail.v2"
 	"gorm.io/gorm"
 )
 
@@ -455,8 +455,8 @@ func newAuthRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
 	gin.SetMode(gin.TestMode)
 	router := gin.New()
 
-	// TODO replace with real values or with test email dialer
-	eDialer := email.CreateEmailDialer("", 1, "", "")
+	var eDialer *gomail.Dialer
+	eDialer = nil
 	if err := routes.Register(router, db, oauthCfg, eDialer, testFrontendURL); err != nil {
 		t.Fatal(err)
 	}
