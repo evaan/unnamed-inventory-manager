@@ -1,20 +1,15 @@
 package inventory
 
 import (
-	"net/http"
 	"time"
 	"uuid"
 
-	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
 
-func ModifyItem(c *gin.Context, db *gorm.DB, userId uuid.UUID, item Item, newItem map[string]interface{}, deltaQ int32, action ChangelogAction, description *string) {
+func ModifyItem(db *gorm.DB, userId uuid.UUID, item Item, newItem map[string]interface{}, deltaQ int32, action ChangelogAction, description *string) (Item, error) {
 	if err := db.Model(&item).Updates(newItem).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to update item",
-		})
-		return
+		return Item{}, err
 	}
 
 	log := Changelog{
@@ -26,17 +21,13 @@ func ModifyItem(c *gin.Context, db *gorm.DB, userId uuid.UUID, item Item, newIte
 		Description: *description}
 
 	if err := db.Create(&log).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to create changelog",
-		})
-		return
+		return Item{}, err
 	}
 
 	// Return item
 	if err := db.First(&item, "id = ?", item.ID).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to retrieve updated item",
-		})
-		return
+		return Item{}, err
 	}
+
+	return item, nil
 }

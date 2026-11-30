@@ -16,6 +16,7 @@ func CreateRequest(c *gin.Context, user *auth.User, item Item, req UpdateItemReq
 	itemRequest := Request{
 		UserID:                   uuid.UUID(user.ID),
 		ItemID:                   item.ID,
+		OldQuantity:              item.Quantity,
 		Action:                   action,
 		ProposedQuantity:         req.Quantity,
 		ProposedItemName:         req.ItemName,

@@ -113,7 +113,20 @@ func UpdateRequest(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 			DataSheetURL:     itemRequest.ProposedDataSheetURL,
 			LogDescription:   itemRequest.Description})
 
-		ModifyItem(c, db, itemRequest.UserID, itemRequest.Item, newItem, deltaQ, itemRequest.Action, itemRequest.Description)
+		var item Item
+		if err := db.First(&item, "id = ?", itemRequest.ItemID).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to retrieve item",
+			})
+			return
+		}
+
+		if _, err := ModifyItem(db, itemRequest.UserID, item, newItem, deltaQ, itemRequest.Action, itemRequest.Description); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Failed to update item",
+			})
+			return
+		}
 
 		// email is sent to user
 		// email.SendEmail(eDialer, "aw", "", "", "Your request for this item has been approved", "")

@@ -126,5 +126,15 @@ func UpdateItem(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 		return
 	}
 
-	ModifyItem(c, db, uuid.UUID(user.ID), item, newItem, deltaQ, action, req.LogDescription)
+	updatedItem, err := ModifyItem(db, uuid.UUID(user.ID), item, newItem, deltaQ, action, req.LogDescription)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Failed to update item",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"item": updatedItem,
+	})
 }
