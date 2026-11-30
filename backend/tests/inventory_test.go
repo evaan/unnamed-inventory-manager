@@ -501,7 +501,7 @@ func TestApproveAndDenyRequest(t *testing.T) {
 		if err := db.Create(&request).Error; err != nil {
 			t.Fatal(err)
 		}
-		response := makeRequest(router, http.MethodPut, "/request/"+strconv.Itoa(request.ID), `{"changeAuthorized":true}`, adminToken)
+		response := makeRequest(router, http.MethodPut, "/requests/"+strconv.Itoa(request.ID), `{"changeAuthorized":true}`, adminToken)
 		requireStatus(t, response, http.StatusNoContent)
 
 		var stored inventory.Item
@@ -541,7 +541,7 @@ func TestApproveAndDenyRequest(t *testing.T) {
 		if err := db.Create(&request).Error; err != nil {
 			t.Fatal(err)
 		}
-		response := makeRequest(router, http.MethodPut, "/request/"+strconv.Itoa(request.ID), `{"changeAuthorized":false}`, adminToken)
+		response := makeRequest(router, http.MethodPut, "/requests/"+strconv.Itoa(request.ID), `{"changeAuthorized":false}`, adminToken)
 		requireStatus(t, response, http.StatusNoContent)
 
 		var stored inventory.Item
@@ -574,6 +574,6 @@ func TestClosedRequestCannotBeUpdatedAgain(t *testing.T) {
 	if err := db.Create(&request).Error; err != nil {
 		t.Fatal(err)
 	}
-	response := makeRequest(router, http.MethodPut, "/request/"+strconv.Itoa(request.ID), `{"changeAuthorized":true}`, adminToken)
+	response := makeRequest(router, http.MethodPut, "/requests/"+strconv.Itoa(request.ID), `{"changeAuthorized":true}`, adminToken)
 	requireStatus(t, response, http.StatusBadRequest)
 }
