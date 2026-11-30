@@ -11,13 +11,15 @@ import (
 	"gorm.io/gorm"
 )
 
-// @Summary		Update item
-// @Description	Update item information
-// @Tags			Item
+// @Summary		Update request
+// @Description	Update request information
+// @Tags			Request
 // @Accept			json
-// @Param			id		path	string				true	"Item ID"	Format(uuid)
-// @Success		200		"Item updated (returns object)"
-// @Failure		500		"Failed to retrieve item, "
+// @Param			id		path	string				true	"Request ID"	Format(int)
+// @Param			body	body	UpdateRequestForItem	true	"Response to the request (either true or false)"
+// @Success		204		"request updated (returns object)"
+// @Failure		401		"User is not valid (must be admin)"
+// @Failure		500		"Failed to retrieve request, "
 // @Router			/requests/{id} [put]
 func UpdateRequest(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 	user, err := auth.GetUser(c)
@@ -29,7 +31,7 @@ func UpdateRequest(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 	id := c.Param("id")
 	if id == "" {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "No item selected",
+			"error": "No request selected",
 		})
 		return
 	}
@@ -48,7 +50,7 @@ func UpdateRequest(c *gin.Context, db *gorm.DB, eDialer *gomail.Dialer) {
 	requestId, err := strconv.Atoi(id)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid item ID",
+			"error": "Invalid request ID",
 		})
 		return
 	}

@@ -13,8 +13,9 @@ import (
 // @Tags			Request
 // @Accept			json
 // @Success		200		"Request information retrieved"
+// @Failure		401		"User is not authorized or not valid"
 // @Failure		500		"Error retrieving requests"
-// @Router			/requests [get]
+// @Router			/user-requests [get]
 func GetRequestsByUser(c *gin.Context, db *gorm.DB) {
 	user, err := auth.GetUser(c)
 	if err != nil {

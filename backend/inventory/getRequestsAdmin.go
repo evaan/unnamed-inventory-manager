@@ -13,6 +13,7 @@ import (
 // @Tags			Request
 // @Accept			json
 // @Success		200		"Request information retrieved"
+// @Failure		401		"User is not valid (must be admin)"
 // @Failure		500		"Error retrieving requests"
 // @Router			/requests [get]
 func GetRequestsAdmin(c *gin.Context, db *gorm.DB) {

@@ -34,6 +34,8 @@ definitions:
         type: string
       manufacturerPart:
         type: string
+      needRequest:
+        type: boolean
       quantity:
         type: integer
     required:
@@ -62,6 +64,11 @@ definitions:
         type: string
       quantity:
         type: integer
+    type: object
+  inventory.UpdateRequestForItem:
+    properties:
+      changeAuthorized:
+        type: boolean
     type: object
 host: localhost:8081
 info:
@@ -209,6 +216,8 @@ paths:
       responses:
         "200":
           description: Item updated (returns object)
+        "202":
+          description: Item has been requested but needs to be approved by an admin
         "400":
           description: Invalid item id, invalid request body, empty request body
         "404":
@@ -367,6 +376,64 @@ paths:
       summary: Replace a user's permissions
       tags:
       - Auth
+  /requests:
+    get:
+      consumes:
+      - application/json
+      description: Get requests information
+      responses:
+        "200":
+          description: Request information retrieved
+        "401":
+          description: User is not valid (must be admin)
+        "500":
+          description: Error retrieving requests
+      summary: Get Requests
+      tags:
+      - Request
+  /requests/{id}:
+    put:
+      consumes:
+      - application/json
+      description: Update request information
+      parameters:
+      - description: Request ID
+        format: int
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Response to the request (either true or false)
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/inventory.UpdateRequestForItem'
+      responses:
+        "204":
+          description: request updated (returns object)
+        "401":
+          description: User is not valid (must be admin)
+        "500":
+          description: 'Failed to retrieve request, '
+      summary: Update request
+      tags:
+      - Request
+  /user-requests:
+    get:
+      consumes:
+      - application/json
+      description: Get requests information for the logged in user
+      responses:
+        "200":
+          description: Request information retrieved
+        "401":
+          description: User is not authorized or not valid
+        "500":
+          description: Error retrieving requests
+      summary: Get Requests for user
+      tags:
+      - Request
   /user/{id}:
     get:
       description: Get a user's ID, name, email, disabled status and permissions.

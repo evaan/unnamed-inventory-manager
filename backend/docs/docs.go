@@ -186,6 +186,9 @@ const docTemplate = `{
                     "200": {
                         "description": "Item updated (returns object)"
                     },
+                    "202": {
+                        "description": "Item has been requested but needs to be approved by an admin"
+                    },
                     "400": {
                         "description": "Invalid item id, invalid request body, empty request body"
                     },
@@ -447,6 +450,94 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Error updating permissions"
+                    }
+                }
+            }
+        },
+        "/requests": {
+            "get": {
+                "description": "Get requests information",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Request"
+                ],
+                "summary": "Get Requests",
+                "responses": {
+                    "200": {
+                        "description": "Request information retrieved"
+                    },
+                    "401": {
+                        "description": "User is not valid (must be admin)"
+                    },
+                    "500": {
+                        "description": "Error retrieving requests"
+                    }
+                }
+            }
+        },
+        "/requests/{id}": {
+            "put": {
+                "description": "Update request information",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Request"
+                ],
+                "summary": "Update request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "int",
+                        "description": "Request ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Response to the request (either true or false)",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/inventory.UpdateRequestForItem"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "request updated (returns object)"
+                    },
+                    "401": {
+                        "description": "User is not valid (must be admin)"
+                    },
+                    "500": {
+                        "description": "Failed to retrieve request, "
+                    }
+                }
+            }
+        },
+        "/user-requests": {
+            "get": {
+                "description": "Get requests information for the logged in user",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Request"
+                ],
+                "summary": "Get Requests for user",
+                "responses": {
+                    "200": {
+                        "description": "Request information retrieved"
+                    },
+                    "401": {
+                        "description": "User is not authorized or not valid"
+                    },
+                    "500": {
+                        "description": "Error retrieving requests"
                     }
                 }
             }
@@ -728,6 +819,9 @@ const docTemplate = `{
                 "manufacturerPart": {
                     "type": "string"
                 },
+                "needRequest": {
+                    "type": "boolean"
+                },
                 "quantity": {
                     "type": "integer"
                 }
@@ -762,6 +856,14 @@ const docTemplate = `{
                 },
                 "quantity": {
                     "type": "integer"
+                }
+            }
+        },
+        "inventory.UpdateRequestForItem": {
+            "type": "object",
+            "properties": {
+                "changeAuthorized": {
+                    "type": "boolean"
                 }
             }
         }

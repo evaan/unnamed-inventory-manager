@@ -131,7 +131,7 @@ func Register(router *gin.Engine, db *gorm.DB, oauthCfg *oauth2.Config, eDialer 
 			auth.GetUsers(c, db)
 		})
 
-		admin.PUT("/request/:id", func(c *gin.Context) {
+		admin.PUT("/requests/:id", func(c *gin.Context) {
 			inventory.UpdateRequest(c, db, eDialer)
 		})
 	}
