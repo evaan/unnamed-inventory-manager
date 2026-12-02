@@ -1,6 +1,5 @@
 import { useLogout } from '../features/auth/useAuth';
 import { AuthPageShell } from '../components/AuthPageShell';
-import { ThemeToggle } from '../components/ThemeToggle';
 
 export const DisabledPage = () => {
   const logout = useLogout();
@@ -13,7 +12,6 @@ export const DisabledPage = () => {
       </p>
       {logout.error && <p role="alert" className="mt-3 text-sm text-rose-300">{logout.error.message}</p>}
       <div className="mt-6 flex items-center justify-center gap-2">
-        <ThemeToggle />
         <button
           onClick={() => logout.mutate()}
           disabled={logout.isPending}
