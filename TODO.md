@@ -1,0 +1,3 @@
+- sdh logo
+- portable borrowing (add queue)
+- usage for booking (show usage percentage or time)
